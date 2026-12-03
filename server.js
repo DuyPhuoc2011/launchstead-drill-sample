@@ -1,0 +1,32 @@
+const http = require("http");
+const { pool, ready } = require("./db");
+
+const port = Number(process.env.PORT || 3000);
+
+const server = http.createServer(async (req, res) => {
+  if (req.url === "/healthz") {
+    try {
+      await pool.query("SELECT 1");
+      res.writeHead(200).end("ok");
+    } catch (err) {
+      res.writeHead(503).end("database unreachable");
+    }
+    return;
+  }
+  try {
+    const r = await pool.query(
+      "SELECT source, count(*)::int AS n, max(at) AS last FROM events GROUP BY source ORDER BY source");
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ events: r.rows }, null, 2));
+  } catch (err) {
+    console.error("read events:", err.message);
+    res.writeHead(500).end("could not read events");
+  }
+});
+
+ready()
+  .then(() => server.listen(port, () => console.log(`web listening on ${port}`)))
+  .catch((err) => {
+    console.error("database setup failed:", err.message);
+    process.exit(1);
+  });
