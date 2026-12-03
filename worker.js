@@ -1,4 +1,5 @@
 const { pool, ready, flag } = require("./db");
+const { cache } = require("./cache");
 
 async function beat() {
   if (await flag("worker_crash")) {
@@ -6,10 +7,11 @@ async function beat() {
     process.exit(1);
   }
   await pool.query("INSERT INTO events (source) VALUES ('worker')");
+  await cache.incr("worker:beats");
   console.log("worker heartbeat");
 }
 
-ready()
+Promise.all([ready(), cache.connect()])
   .then(() => {
     beat().catch((err) => console.error("beat:", err.message));
     setInterval(() => beat().catch((err) => console.error("beat:", err.message)), 30000);

@@ -2,13 +2,14 @@
   "name": "launchstead-drill-sample",
   "version": "1.0.0",
   "private": true,
-  "description": "Sample app for Launchstead server drills: web, worker, cron and Postgres.",
+  "description": "Sample app for Launchstead server drills: web, worker, cron, Redis and Postgres.",
   "scripts": {
     "start": "node server.js",
     "worker": "node worker.js",
     "tick": "node tick.js"
   },
   "dependencies": {
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "redis": "^4.7.0"
   }
 }
